@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+Dockerfile
+docker-compose*
+.git
+.gitignore
+.env
+src/data/limiter.db*
+src/data/plans.json*
+package-lock.json
+README.md

@@ -19,6 +19,9 @@ const logger = pino({
 
 const loggerMiddleware = pinoHttp({
   logger,
+  genReqId: function (req) {
+    return req.id;
+  },
   customLogLevel: function (res, err) {
     if (res.statusCode >= 400 && res.statusCode < 500) {
       return 'warn';

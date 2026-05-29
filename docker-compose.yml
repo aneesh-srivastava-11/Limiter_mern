@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: limiterms-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  limiter:
+    build: .
+    container_name: limiterms-app
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - NODE_ENV=production
+      - SERVICE_API_KEYS=dev-key-123,prod-key-456
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - db_data:/usr/src/app/src/data
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  db_data:
